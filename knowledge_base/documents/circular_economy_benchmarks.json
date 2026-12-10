@@ -1,0 +1,359 @@
+{
+  "metadata": {
+    "dataset_status": "sample_demo",
+    "description": "Curated starter benchmark parameters for RepairLoop AI deterministic cost and sustainability calculations. Values represent illustrative lifecycle and labor ranges, NOT live market quotes or device-specific ISO 14040 LCA audits.",
+    "source": "sample_demo: RepairLoop AI curated LCA & regional labor benchmark table",
+    "date_checked": "2026-12-10"
+  },
+  "device_category_benchmarks": {
+    "smartphone": {
+      "default_mass_kg": {
+        "value": 0.18,
+        "unit": "kg",
+        "method": "Arithmetic mean of sample starter smartphone catalog (0.164-0.197 kg)",
+        "source": "knowledge_base/devices.csv (sample_demo)",
+        "assumptions": [
+          "Used only when exact brand/model is absent from knowledge_base/devices.csv."
+        ]
+      },
+      "embodied_manufacturing_co2e": {
+        "value": 60.0,
+        "range_min": 50.0,
+        "range_max": 75.0,
+        "unit": "kg CO2e",
+        "method": "Representative cradle-to-gate manufacturing & distribution benchmark for mid-to-flagship smartphones",
+        "source": "sample_demo LCA benchmark synthesis (comparable to Apple/Samsung/Fairphone public product environmental reports)",
+        "assumptions": [
+          "Assumes repair extends primary service life enough to defer purchase of one new replacement smartphone."
+        ]
+      },
+      "repair_part_and_process_overhead_co2e": {
+        "value": 8.0,
+        "unit": "kg CO2e",
+        "method": "Illustrative embodied carbon of a replacement module (display/battery/port) plus parcel shipping and bench power",
+        "source": "sample_demo LCA benchmark synthesis",
+        "assumptions": [
+          "Assumes single-module replacement rather than full logic-board swap."
+        ]
+      },
+      "reuse_displacement_factor": {
+        "value": 0.65,
+        "unit": "dimensionless_fraction",
+        "method": "Estimated share of a new device manufacturing footprint displaced when repurposed in a secondary role (e.g., media/dedicated controller/backup)",
+        "source": "sample_demo circular economy benchmark",
+        "assumptions": [
+          "Assumes core compute and power remain safe and functional without major component failure."
+        ]
+      },
+      "recycle_mass_recovery_fraction": {
+        "value": 0.72,
+        "unit": "dimensionless_fraction",
+        "method": "Estimated recoverable material mass fraction through certified R2v3/WEEE mechanical + hydrometallurgical recovery",
+        "source": "sample_demo e-waste recovery benchmark",
+        "assumptions": [
+          "Assumes device is routed to certified e-waste recycler rather than municipal landfill."
+        ]
+      },
+      "recycle_net_co2e_credit": {
+        "value": 4.5,
+        "unit": "kg CO2e",
+        "method": "Estimated avoided primary extraction emissions minus collection, shredding, and refining energy",
+        "source": "sample_demo e-waste recovery benchmark",
+        "assumptions": [
+          "Net credit reflects raw material recovery only; functional embodied value of assemblies is lost."
+        ]
+      },
+      "material_recovery_potential": [
+        {
+          "material": "Aluminum & stainless frame alloys",
+          "typical_share_pct": 24.0,
+          "recovery_outlook": "High (smelting/remelt)"
+        },
+        {
+          "material": "Lithium-ion battery metals (Co, Li, Ni, Cu)",
+          "typical_share_pct": 22.0,
+          "recovery_outlook": "Moderate-High (specialized battery hydrometallurgy)"
+        },
+        {
+          "material": "Display glass & ceramics",
+          "typical_share_pct": 20.0,
+          "recovery_outlook": "Low-Moderate (downcycled aggregate/glass cullet)"
+        },
+        {
+          "material": "PCB precious & base metals (Cu, Au, Ag, Pd)",
+          "typical_share_pct": 14.0,
+          "recovery_outlook": "High (certified PCB smelter refining)"
+        },
+        {
+          "material": "Plastics & adhesives",
+          "typical_share_pct": 20.0,
+          "recovery_outlook": "Low (energy recovery or mechanical sorting where uncontaminated)"
+        }
+      ]
+    },
+    "laptop": {
+      "default_mass_kg": {
+        "value": 1.45,
+        "unit": "kg",
+        "method": "Arithmetic mean of sample starter laptop catalog (1.27-1.70 kg)",
+        "source": "knowledge_base/devices.csv (sample_demo)",
+        "assumptions": [
+          "Used only when exact brand/model is absent from knowledge_base/devices.csv."
+        ]
+      },
+      "embodied_manufacturing_co2e": {
+        "value": 240.0,
+        "range_min": 180.0,
+        "range_max": 320.0,
+        "unit": "kg CO2e",
+        "method": "Representative cradle-to-gate manufacturing & distribution benchmark for 13-15 inch business/consumer laptops",
+        "source": "sample_demo LCA benchmark synthesis (comparable to Dell/Lenovo/Apple laptop product carbon footprints)",
+        "assumptions": [
+          "Assumes repair extends primary useful life enough to avoid premature purchase of a new laptop."
+        ]
+      },
+      "repair_part_and_process_overhead_co2e": {
+        "value": 22.0,
+        "unit": "kg CO2e",
+        "method": "Illustrative embodied carbon of replacement battery, keyboard, hinge, or IPS panel plus logistics",
+        "source": "sample_demo LCA benchmark synthesis",
+        "assumptions": [
+          "Assumes modular component replacement; motherboard swaps carry higher embodied carbon."
+        ]
+      },
+      "reuse_displacement_factor": {
+        "value": 0.60,
+        "unit": "dimensionless_fraction",
+        "method": "Estimated share of new device manufacturing footprint displaced via secondary stationary/light-duty reuse",
+        "source": "sample_demo circular economy benchmark",
+        "assumptions": [
+          "Assumes core motherboard, storage, and thermal safety remain intact."
+        ]
+      },
+      "recycle_mass_recovery_fraction": {
+        "value": 0.78,
+        "unit": "dimensionless_fraction",
+        "method": "Estimated recoverable material mass fraction through certified R2v3/e-Stewards/WEEE processing",
+        "source": "sample_demo e-waste recovery benchmark",
+        "assumptions": [
+          "Higher metal chassis share improves bulk mass recovery relative to glued smartphones."
+        ]
+      },
+      "recycle_net_co2e_credit": {
+        "value": 28.0,
+        "unit": "kg CO2e",
+        "method": "Estimated avoided primary aluminum/copper/steel/precious-metal refining emissions minus collection and dismantling",
+        "source": "sample_demo e-waste recovery benchmark",
+        "assumptions": [
+          "Requires intact battery removal prior to shredding to prevent thermal incidents."
+        ]
+      },
+      "material_recovery_potential": [
+        {
+          "material": "Aluminum / magnesium chassis & structural metals",
+          "typical_share_pct": 38.0,
+          "recovery_outlook": "High (closed-loop or alloy remelt)"
+        },
+        {
+          "material": "Lithium-ion battery pack metals (Co, Li, Ni, Mn)",
+          "typical_share_pct": 18.0,
+          "recovery_outlook": "Moderate-High (certified battery recycler)"
+        },
+        {
+          "material": "Motherboard & copper heatpipe assemblies (Cu, Au, Pd)",
+          "typical_share_pct": 14.0,
+          "recovery_outlook": "High (certified PCB refining)"
+        },
+        {
+          "material": "Display glass & optical films",
+          "typical_share_pct": 12.0,
+          "recovery_outlook": "Low-Moderate"
+        },
+        {
+          "material": "Engineering plastics (ABS/PC)",
+          "typical_share_pct": 18.0,
+          "recovery_outlook": "Moderate (sorted polymer recycling where unglued)"
+        }
+      ]
+    }
+  },
+  "regional_labor_rules": {
+    "US": {
+      "currency": "USD",
+      "source": "sample_demo: illustrative US independent repair shop labor rate schedule",
+      "date_checked": "2026-12-10",
+      "rates": {
+        "smartphone": {
+          "display": {
+            "labor_min": 45.0,
+            "labor_max": 85.0,
+            "hours_min": 0.75,
+            "hours_max": 1.25
+          },
+          "battery": {
+            "labor_min": 35.0,
+            "labor_max": 65.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 40.0,
+            "labor_max": 75.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          },
+          "diagnostic": {
+            "labor_min": 30.0,
+            "labor_max": 60.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          }
+        },
+        "laptop": {
+          "display": {
+            "labor_min": 65.0,
+            "labor_max": 120.0,
+            "hours_min": 1.00,
+            "hours_max": 1.75
+          },
+          "battery": {
+            "labor_min": 45.0,
+            "labor_max": 85.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 60.0,
+            "labor_max": 130.0,
+            "hours_min": 0.75,
+            "hours_max": 2.00
+          },
+          "diagnostic": {
+            "labor_min": 45.0,
+            "labor_max": 85.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          }
+        }
+      }
+    },
+    "EU": {
+      "currency": "EUR",
+      "source": "sample_demo: illustrative EU independent repair shop labor rate schedule",
+      "date_checked": "2026-12-10",
+      "rates": {
+        "smartphone": {
+          "display": {
+            "labor_min": 40.0,
+            "labor_max": 80.0,
+            "hours_min": 0.75,
+            "hours_max": 1.25
+          },
+          "battery": {
+            "labor_min": 30.0,
+            "labor_max": 60.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 35.0,
+            "labor_max": 70.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          },
+          "diagnostic": {
+            "labor_min": 25.0,
+            "labor_max": 55.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          }
+        },
+        "laptop": {
+          "display": {
+            "labor_min": 60.0,
+            "labor_max": 115.0,
+            "hours_min": 1.00,
+            "hours_max": 1.75
+          },
+          "battery": {
+            "labor_min": 40.0,
+            "labor_max": 80.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 55.0,
+            "labor_max": 120.0,
+            "hours_min": 0.75,
+            "hours_max": 2.00
+          },
+          "diagnostic": {
+            "labor_min": 40.0,
+            "labor_max": 80.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          }
+        }
+      }
+    },
+    "IN": {
+      "currency": "INR",
+      "source": "sample_demo: illustrative India local repair shop labor rate schedule",
+      "date_checked": "2026-12-10",
+      "rates": {
+        "smartphone": {
+          "display": {
+            "labor_min": 800.0,
+            "labor_max": 1800.0,
+            "hours_min": 0.75,
+            "hours_max": 1.25
+          },
+          "battery": {
+            "labor_min": 500.0,
+            "labor_max": 1200.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 600.0,
+            "labor_max": 1500.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          },
+          "diagnostic": {
+            "labor_min": 400.0,
+            "labor_max": 900.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          }
+        },
+        "laptop": {
+          "display": {
+            "labor_min": 1200.0,
+            "labor_max": 2500.0,
+            "hours_min": 1.00,
+            "hours_max": 1.75
+          },
+          "battery": {
+            "labor_min": 700.0,
+            "labor_max": 1500.0,
+            "hours_min": 0.50,
+            "hours_max": 1.00
+          },
+          "mechanical": {
+            "labor_min": 1000.0,
+            "labor_max": 2500.0,
+            "hours_min": 0.75,
+            "hours_max": 2.00
+          },
+          "diagnostic": {
+            "labor_min": 600.0,
+            "labor_max": 1400.0,
+            "hours_min": 0.50,
+            "hours_max": 1.25
+          }
+        }
+      }
+    }
+  }
+}

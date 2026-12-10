@@ -1,0 +1,21 @@
+part_id,device_model,part_name,compatibility_status,price,currency,region,supplier,supplier_url,source,date_checked
+1,iPhone 13,OLED Display Assembly (Sample),verified,119.99,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/iphone13-oled,sample_demo,2026-12-10
+2,iPhone 13,Replacement Li-Ion Battery 3227mAh (Sample),likely,34.50,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/iphone13-battery,sample_demo,2026-12-10
+3,iPhone 13,Lightning Charging Port Flex Cable (Sample),likely,24.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/iphone13-port,sample_demo,2026-12-10
+4,iPhone 13,iPhone 12 OLED Display Assembly (Cross-Gen Mismatch),incompatible,109.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/iphone12-oled-mismatch,sample_demo,2026-12-10
+5,iPhone 11,LCD Display Assembly (Sample),verified,58.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/iphone11-lcd,sample_demo,2026-12-10
+6,Galaxy S22,Dynamic AMOLED 2X Display Module (Sample),verified,145.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/s22-amoled,sample_demo,2026-12-10
+7,Galaxy S21,AMOLED Display Assembly (Sample),likely,128.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/s21-amoled,sample_demo,2026-12-10
+8,Pixel 7,USB-C Charging Port Daughterboard (Sample),verified,29.50,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/pixel7-usbc,sample_demo,2026-12-10
+9,Pixel 7,AMOLED Display Panel (Sample),likely,132.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/pixel7-display,sample_demo,2026-12-10
+10,ThinkPad T14 Gen 2,50Wh Internal Li-Ion Battery (Sample),verified,64.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/t14-battery,sample_demo,2026-12-10
+11,ThinkPad T14 Gen 2,Backlit US Keyboard Replacement (Sample),verified,52.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/t14-keyboard,sample_demo,2026-12-10
+12,ThinkPad T14 Gen 2,LCD Hinge Pair Left/Right Set (Sample),likely,28.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/t14-hinge,sample_demo,2026-12-10
+13,ThinkPad T14 Gen 2,14-inch FHD IPS Display Panel (Sample),verified,89.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/t14-ips,sample_demo,2026-12-10
+14,MacBook Air M1,Scissor-Switch Keyboard Top Case Assembly (Sample),unknown,140.00,USD,US,Sample Third-Party Depot,https://example.invalid/sample_demo/parts/mba-m1-keyboard,sample_demo,2026-12-10
+15,MacBook Air M1,Replacement 49.9Wh Battery Pack (Sample),likely,79.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/mba-m1-battery,sample_demo,2026-12-10
+16,XPS 13,52Wh Replacement Battery Pack (Sample),verified,74.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/xps13-battery,sample_demo,2026-12-10
+17,Spectre x360,Keyboard & Palmrest Assembly (Sample),unknown,115.00,USD,US,Sample Third-Party Depot,https://example.invalid/sample_demo/parts/spectre-keyboard,sample_demo,2026-12-10
+18,Aspire 5,48Wh Replacement Battery (Sample),likely,46.00,USD,US,Sample Parts Catalog,https://example.invalid/sample_demo/parts/aspire5-battery,sample_demo,2026-12-10
+19,iPhone 13,OLED Display Assembly EU (Sample),verified,112.00,EUR,EU,Sample EU Circular Parts,https://example.invalid/sample_demo/parts/iphone13-oled-eu,sample_demo,2026-12-10
+20,ThinkPad T14 Gen 2,50Wh Internal Li-Ion Battery IN (Sample),verified,5400.00,INR,IN,Sample India Parts Hub,https://example.invalid/sample_demo/parts/t14-battery-in,sample_demo,2026-12-10
