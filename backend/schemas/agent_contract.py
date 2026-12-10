@@ -13,6 +13,22 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+class NumericEstimate(BaseModel):
+    """Numeric estimate or measurement with explicit unit and provenance."""
+
+    value: float
+    unit: str = Field(..., description="Explicit unit, e.g. 'USD', 'kg CO2e', 'minutes'.")
+    provenance: str = Field(
+        ...,
+        description="Origin of the value, e.g. 'local_catalog', 'model_estimate', 'knowledge_base'.",
+    )
+    is_estimate: bool = Field(
+        default=True,
+        description="True when the value is an estimate/hypothesis rather than a confirmed fact.",
+    )
+    notes: Optional[str] = None
+
+
 class AgentOutputContract(BaseModel):
     """Shared inter-agent output contract for all RepairLoop AI specialist agents."""
 
