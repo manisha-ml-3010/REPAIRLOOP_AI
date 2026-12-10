@@ -1,0 +1,26 @@
+# Orchestration
+langgraph>=0.2.0
+langchain-core>=0.3.0
+
+# Backend & API
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+sqlalchemy>=2.0.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.9
+
+# Frontend & Visualization
+streamlit>=1.39.0
+pillow>=10.4.0
+pandas>=2.2.0
+plotly>=5.24.0
+
+# PDF & QR Export
+reportlab>=4.2.0
+qrcode[pil]>=7.4.2
+
+# Testing
+pytest>=8.3.0
+httpx>=0.27.0
