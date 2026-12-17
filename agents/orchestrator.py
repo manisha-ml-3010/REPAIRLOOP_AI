@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import logging
 import uuid
@@ -13,6 +14,15 @@ from backend.schemas.agent_contract import AgentOutputContract, RepairLoopState,
 
 logger = logging.getLogger(__name__)
 
+try:
+    from services.memory_service import (
+        recall_user_and_device_memory as _recall_memory_fn,
+        store_repair_outcome as _store_memory_fn,
+    )
+except ImportError:
+    _recall_memory_fn = None  # type: ignore[assignment]
+    _store_memory_fn = None  # type: ignore[assignment]
+
 # ---------------------------------------------------------------------------
 # Specialist Agent Imports (with decoupled stub fallbacks)
 # ---------------------------------------------------------------------------
@@ -23,7 +33,7 @@ except ImportError:
     def _diagnosis_fn(payload: Dict[str, Any]) -> AgentOutputContract:
         user_input = payload["user_input"]
         analysis_id = payload["analysis_id"]
-        symptoms = str(user_input.get("symptom_text", "")).lower()
+        symptoms = str(user_input.get("symptom_text") or user_input.get("symptom_description") or "").lower()
         hazards: List[str] = []
         if any(k in symptoms for k in ("swollen", "bulging", "hot", "smoke", "thermal")):
             hazards.append("Potential battery/thermal hazard detected; do not open or puncture.")
@@ -153,7 +163,7 @@ def _invoke_agent_with_retry(
     for attempt in range(max_retries + 1):
         try:
             with ThreadPoolExecutor(max_workers=1) as executor:
-                if asyncio.iscoroutinefunction(agent_fn):
+                if inspect.iscoroutinefunction(agent_fn):
                     future = executor.submit(asyncio.run, agent_fn(payload))
                 else:
                     future = executor.submit(agent_fn, payload)
@@ -188,12 +198,69 @@ def _invoke_agent_with_retry(
     )
 
 
+def _normalize_user_input(raw_input: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize symptom_text / symptom_description and device_category across callers."""
+    normalized = dict(raw_input or {})
+    symptom = str(normalized.get("symptom_text") or normalized.get("symptom_description") or "").strip()
+    if symptom:
+        normalized["symptom_text"] = symptom
+        normalized.setdefault("symptom_description", symptom)
+    return normalized
+
+
 # ---------------------------------------------------------------------------
 # LangGraph Nodes
 # ---------------------------------------------------------------------------
 
+def memory_recall_node(state: RepairLoopState) -> Dict[str, Any]:
+    """Recall user preferences and device fault patterns from Vectorize Hindsight."""
+    user_input = _normalize_user_input(state.get("user_input") or {})
+    if _recall_memory_fn is None:
+        return {
+            "user_input": user_input,
+            "memory_context": {
+                "memory_enabled": False,
+                "mode": "unavailable",
+                "interaction_count": 0,
+                "personalization_stage": "Baseline (Interaction 1 — Generic Assessment)",
+                "user_profile_memories": [],
+                "device_pattern_memories": [],
+                "summary": "Memory service unavailable.",
+            },
+        }
+
+    user_id = str(user_input.get("user_id") or "guest").strip()
+    brand = str(user_input.get("brand") or "").strip()
+    model = str(user_input.get("model") or "").strip()
+    device_model = f"{brand} {model}".strip() or "unknown-device"
+    symptom_text = str(user_input.get("symptom_text") or "")
+
+    try:
+        memory_context = _recall_memory_fn(
+            user_id=user_id,
+            device_model=device_model,
+            symptom_text=symptom_text,
+        )
+    except Exception as exc:
+        logger.warning("memory_recall_node failed cleanly: %s", exc)
+        memory_context = {
+            "memory_enabled": False,
+            "mode": "error_fallback",
+            "interaction_count": 0,
+            "personalization_stage": "Baseline (Interaction 1 — Generic Assessment)",
+            "user_profile_memories": [],
+            "device_pattern_memories": [],
+            "summary": f"Memory recall skipped: {exc}",
+            "warnings": [str(exc)],
+        }
+    return {
+        "user_input": user_input,
+        "memory_context": memory_context,
+    }
+
+
 def diagnosis_node(state: RepairLoopState) -> Dict[str, Any]:
-    user_input = state.get("user_input") or {}
+    user_input = _normalize_user_input(state.get("user_input") or {})
     analysis_id = state["analysis_id"]
 
     missing_fields = [
@@ -218,7 +285,11 @@ def diagnosis_node(state: RepairLoopState) -> Dict[str, Any]:
         _diagnosis_fn,
         "DiagnosisAgent",
         analysis_id,
-        {"analysis_id": analysis_id, "user_input": user_input},
+        {
+            "analysis_id": analysis_id,
+            "user_input": user_input,
+            "memory_context": state.get("memory_context"),
+        },
     )
     return {"diagnosis_output": output}
 
@@ -244,6 +315,7 @@ def clarification_node(state: RepairLoopState) -> Dict[str, Any]:
             "message": "Additional device details or clearer symptom/image input are required before assessment.",
             "missing_fields": missing,
             "warnings": warnings,
+            "memory_context": state.get("memory_context"),
             "timestamp": utc_now_iso(),
         },
     }
@@ -258,6 +330,7 @@ def repairability_node(state: RepairLoopState) -> Dict[str, Any]:
             "analysis_id": state["analysis_id"],
             "user_input": state["user_input"],
             "diagnosis_output": state.get("diagnosis_output"),
+            "memory_context": state.get("memory_context"),
         },
     )
     return {"repairability_output": output}
@@ -272,6 +345,7 @@ def resource_node(state: RepairLoopState) -> Dict[str, Any]:
             "analysis_id": state["analysis_id"],
             "user_input": state["user_input"],
             "diagnosis_output": state.get("diagnosis_output"),
+            "memory_context": state.get("memory_context"),
         },
     )
     return {"resource_output": output}
@@ -286,6 +360,7 @@ def sustainability_node(state: RepairLoopState) -> Dict[str, Any]:
             "analysis_id": state["analysis_id"],
             "user_input": state["user_input"],
             "diagnosis_output": state.get("diagnosis_output"),
+            "memory_context": state.get("memory_context"),
         },
     )
     return {"sustainability_output": output}
@@ -303,6 +378,7 @@ def decision_node(state: RepairLoopState) -> Dict[str, Any]:
             "repairability_output": state.get("repairability_output"),
             "resource_output": state.get("resource_output"),
             "sustainability_output": state.get("sustainability_output"),
+            "memory_context": state.get("memory_context"),
         },
     )
     return {"decision_output": output}
@@ -334,13 +410,11 @@ def validation_node(state: RepairLoopState) -> Dict[str, Any]:
             incomplete_agents.append(name)
         safety_warnings.extend(contract.warnings)
 
-    # Cross-agent safety check: preserve battery/thermal hazards from Diagnosis
     diag = agent_outputs["diagnosis"]
     if diag and any("battery" in w.lower() or "thermal" in w.lower() for w in diag.warnings):
         if not any("battery" in w.lower() or "thermal" in w.lower() for w in safety_warnings):
             safety_warnings.append("Battery/thermal hazard flagged by DiagnosisAgent; professional handling required.")
 
-    # Ensure numeric estimates include assumptions/provenance
     for name in ("repairability", "sustainability"):
         contract = agent_outputs[name]
         if contract and contract.status == "SUCCESS" and not contract.assumptions:
@@ -352,6 +426,7 @@ def validation_node(state: RepairLoopState) -> Dict[str, Any]:
         "analysis_id": state["analysis_id"],
         "status": final_status,
         "user_input": state["user_input"],
+        "memory_context": state.get("memory_context"),
         "agents": {
             k: v.model_dump() if isinstance(v, AgentOutputContract) else None
             for k, v in agent_outputs.items()
@@ -368,6 +443,33 @@ def validation_node(state: RepairLoopState) -> Dict[str, Any]:
     }
 
 
+def memory_store_node(state: RepairLoopState) -> Dict[str, Any]:
+    """Persist completed assessment outcome into Vectorize Hindsight memory."""
+    final_report = state.get("final_report") or {}
+    if _store_memory_fn is None or not final_report:
+        return {"memory_store_result": {"stored": False, "mode": "skipped"}}
+
+    user_input = state.get("user_input") or {}
+    user_id = str(user_input.get("user_id") or "guest").strip()
+    user_feedback = user_input.get("user_feedback")
+
+    try:
+        store_res = _store_memory_fn(
+            user_id=user_id,
+            analysis_result=final_report,
+            user_feedback=user_feedback if isinstance(user_feedback, dict) else None,
+        )
+    except Exception as exc:
+        logger.warning("memory_store_node failed cleanly: %s", exc)
+        store_res = {"stored": False, "mode": "error_fallback", "warnings": [str(exc)]}
+    updated_report = dict(final_report)
+    updated_report["memory_store_result"] = store_res
+    return {
+        "memory_store_result": store_res,
+        "final_report": updated_report,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Graph Builder & Entrypoints
 # ---------------------------------------------------------------------------
@@ -376,6 +478,7 @@ def build_repairloop_graph():
     """Compile and return the RepairLoop AI LangGraph StateGraph."""
     builder = StateGraph(RepairLoopState)
 
+    builder.add_node("memory_recall_node", memory_recall_node)
     builder.add_node("diagnosis_node", diagnosis_node)
     builder.add_node("clarification_node", clarification_node)
     builder.add_node("repairability_node", repairability_node)
@@ -383,8 +486,10 @@ def build_repairloop_graph():
     builder.add_node("sustainability_node", sustainability_node)
     builder.add_node("decision_node", decision_node)
     builder.add_node("validation_node", validation_node)
+    builder.add_node("memory_store_node", memory_store_node)
 
-    builder.add_edge(START, "diagnosis_node")
+    builder.add_edge(START, "memory_recall_node")
+    builder.add_edge("memory_recall_node", "diagnosis_node")
     builder.add_conditional_edges(
         "diagnosis_node",
         route_after_diagnosis,
@@ -393,7 +498,8 @@ def build_repairloop_graph():
     builder.add_edge("clarification_node", END)
     builder.add_edge(["repairability_node", "resource_node", "sustainability_node"], "decision_node")
     builder.add_edge("decision_node", "validation_node")
-    builder.add_edge("validation_node", END)
+    builder.add_edge("validation_node", "memory_store_node")
+    builder.add_edge("memory_store_node", END)
 
     return builder.compile()
 
@@ -406,6 +512,7 @@ def run_repairloop_workflow(user_input: Dict[str, Any], analysis_id: Optional[st
     initial_state: RepairLoopState = {
         "analysis_id": analysis_id or str(uuid.uuid4()),
         "user_input": user_input,
+        "memory_context": None,
         "diagnosis_output": None,
         "repairability_output": None,
         "resource_output": None,
@@ -414,6 +521,7 @@ def run_repairloop_workflow(user_input: Dict[str, Any], analysis_id: Optional[st
         "validation_errors": [],
         "final_status": "PENDING",
         "final_report": None,
+        "memory_store_result": None,
     }
     result = _COMPILED_GRAPH.invoke(initial_state)
     return result.get("final_report") or dict(result)
@@ -426,6 +534,7 @@ async def run_repairloop_workflow_async(user_input: Dict[str, Any], analysis_id:
 
 if __name__ == "__main__":
     sample_input = {
+        "user_id": "kushal-demo",
         "device_category": "Smartphone",
         "brand": "Apple",
         "model": "iPhone 13",

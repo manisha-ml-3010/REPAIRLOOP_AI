@@ -1,0 +1,20 @@
+{
+  "scenario_1_standard_repair": {
+    "profile_a": "alex-first-time",
+    "profile_b": "priya-returning",
+    "device_category": "smartphone",
+    "brand": "Apple",
+    "model": "iPhone 13",
+    "symptom_description": "Screen is cracked in the top-right corner; touch sometimes stops responding",
+    "image_path": "demo_assets/cracked_iphone13.jpg"
+  },
+  "scenario_2_missing_model_clarification": {
+    "profile": "alex-first-time",
+    "device_category": "smartphone",
+    "brand": "",
+    "model": "",
+    "symptom_description": "Phone will not turn on after dropping it in a puddle.",
+    "clarification_brand": "Google",
+    "clarification_model": "Pixel 7"
+  }
+}

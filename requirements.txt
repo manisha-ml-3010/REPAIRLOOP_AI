@@ -2,6 +2,9 @@
 langgraph>=0.2.0
 langchain-core>=0.3.0
 
+# Memory (Vectorize Hindsight)
+hindsight-client>=0.1.0
+
 # Backend & API
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
@@ -16,6 +19,7 @@ streamlit>=1.39.0
 pillow>=10.4.0
 pandas>=2.2.0
 plotly>=5.24.0
+requests>=2.32.0
 
 # PDF & QR Export
 reportlab>=4.2.0

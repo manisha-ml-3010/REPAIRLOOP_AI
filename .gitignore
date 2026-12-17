@@ -30,3 +30,14 @@ Thumbs.db
 reports/*.pdf
 reports/*.png
 reports/tmp/
+
+# Frontend build & dependencies
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Large demo recordings (keep locally, exclude from git)
+*.mp4
+
+# Runtime memory fallback
+repairloop_memory_fallback.json

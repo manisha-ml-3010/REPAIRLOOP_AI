@@ -140,8 +140,8 @@ def test_schema_validation_contracts() -> None:
         )
 
 
-def test_export_stubs_404_and_501(client: TestClient) -> None:
-    """GET /api/v1/export/pdf and /qr return 404 for unknown IDs and 501 for existing sessions."""
+def test_export_pdf_and_qr_success(client: TestClient) -> None:
+    """GET /api/v1/export/pdf and /qr return 404 for unknown IDs and valid PDF/PNG bytes for existing sessions."""
     assert client.get("/api/v1/export/pdf", params={"analysis_id": "rl-missing"}).status_code == 404
     assert client.get("/api/v1/export/qr", params={"analysis_id": "rl-missing"}).status_code == 404
 
@@ -153,5 +153,12 @@ def test_export_stubs_404_and_501(client: TestClient) -> None:
     )
     analysis_id = create_resp.json()["analysis_id"]
 
-    assert client.get("/api/v1/export/pdf", params={"analysis_id": analysis_id}).status_code == 501
-    assert client.get("/api/v1/export/qr", params={"analysis_id": analysis_id}).status_code == 501
+    pdf_resp = client.get("/api/v1/export/pdf", params={"analysis_id": analysis_id})
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers["content-type"] == "application/pdf"
+    assert pdf_resp.content.startswith(b"%PDF")
+
+    qr_resp = client.get("/api/v1/export/qr", params={"analysis_id": analysis_id})
+    assert qr_resp.status_code == 200
+    assert qr_resp.headers["content-type"] == "image/png"
+    assert qr_resp.content.startswith(b"\x89PNG")

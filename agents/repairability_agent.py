@@ -60,6 +60,11 @@ def run_repairability(payload: Dict[str, Any]) -> AgentOutputContract:
     has_hazard = bool(hazard_flags)
 
     assessment = _assess_complexity_and_parts(issue_categories, has_hazard)
+    memory_context: Dict[str, Any] = payload.get("memory_context") or {}
+    preferred_skill = memory_context.get("preferred_skill_level")
+    if preferred_skill and not has_hazard:
+        assessment["user_memory_skill_match"] = preferred_skill
+
     warnings: List[str] = []
     if has_hazard:
         warnings.append("DIY repair is unsafe due to battery/thermal/liquid hazard; use a qualified technician.")

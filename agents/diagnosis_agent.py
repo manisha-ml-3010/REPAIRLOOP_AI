@@ -149,10 +149,18 @@ def run_diagnosis(payload: Dict[str, Any]) -> AgentOutputContract:
     ]
 
     device_label = " ".join(p for p in (brand, model, device_category) if p)
+    memory_context: Dict[str, Any] = payload.get("memory_context") or {}
+    prior_patterns: List[str] = list(memory_context.get("device_pattern_memories") or [])
+    if prior_patterns:
+        evidence_sources.append("hindsight_memory_bank")
+        possible_faults.append(f"Historical model pattern recalled: {prior_patterns[0][:140]}")
+
     confidence = (
         f"Moderate — preliminary triage for {device_label} based on reported symptoms"
         + (" and image reference." if image_path else " (no image provided).")
     )
+    if prior_patterns:
+        confidence += f" Enriched with {len(prior_patterns)} recalled Hindsight device pattern(s)."
 
     return AgentOutputContract(
         analysis_id=analysis_id,

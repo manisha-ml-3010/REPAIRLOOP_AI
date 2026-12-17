@@ -98,6 +98,24 @@ def render_intake_form() -> dict[str, Any] | None:
         default_model = preset["brand_model"]
         default_symptoms = preset["symptoms"]
 
+    _PROFILE_LABELS = {
+        "alex-first-time": "Profile A: Alex — First-Time User (Interaction 1)",
+        "priya-returning": "Profile B: Priya — Returning User (Interaction 5+)",
+        "kushal-repeat-maker": "kushal-repeat-maker (Returning DIY Profile)",
+        "__custom__": "Custom User ID",
+    }
+    selected_profile_key = st.selectbox(
+        "Hindsight Memory Profile",
+        options=list(_PROFILE_LABELS.keys()),
+        format_func=lambda k: _PROFILE_LABELS[k],
+        index=0,
+        help="Select a returning profile or fresh user ID to demonstrate Hindsight memory learning across sessions.",
+    )
+    if selected_profile_key == "__custom__":
+        user_id = st.text_input("Custom User ID", value="guest", placeholder="e.g. demo-user-5").strip() or "guest"
+    else:
+        user_id = selected_profile_key
+
     with st.form("repairloop_intake_form", clear_on_submit=False):
         col_left, col_right = st.columns([1.05, 1.15], gap="large")
 
@@ -182,6 +200,7 @@ def render_intake_form() -> dict[str, Any] | None:
         img_meta["is_demo_placeholder"] = True
 
     return {
+        "user_id": user_id,
         "category": category,
         "brand_model": brand_model.strip(),
         "symptoms": symptoms.strip(),

@@ -17,6 +17,7 @@ from assets.animations import (
     render_pipeline_stepper,
 )
 from assets.icons import get_icon
+from assets.hero_frames import render_cinematic_hero
 from assets.three_scene import mount_3d_ai_core
 from components.cost_carbon_chart import render_cost_carbon_chart
 from components.hazard_badges import (
@@ -100,6 +101,7 @@ def _run_orchestrated_analysis(
         image_name=intake.get("image_name"),
         image_meta=intake.get("image_meta"),
         clarifications=clarifications,
+        user_id=intake.get("user_id", "guest"),
     )
 
     analysis_id = initial_payload.get("analysis_id", "")
@@ -108,13 +110,14 @@ def _run_orchestrated_analysis(
         if used_mock:
             return stage_idx, "", initial_payload
         polled, _ = client.get_analysis(analysis_id, fallback_report=initial_payload)
+        merged = {**initial_payload, **{k: v for k, v in polled.items() if v}}
         status_str = str(polled.get("status", "")).lower()
         msg = polled.get("stage_message", "")
-        if status_str == "completed":
-            return len(PIPELINE_STAGES) - 1, msg, polled
-        return stage_idx, msg, polled
+        if status_str in ("completed", "complete", "partial"):
+            return len(PIPELINE_STAGES) - 1, msg, merged
+        return stage_idx, msg, merged
 
-    final_report = animate_pipeline_execution(poll_fn=_poll_step, step_delay_s=0.35)
+    final_report = animate_pipeline_execution(poll_fn=_poll_step, step_delay_s=0.1)
     if not final_report or not final_report.get("comparison"):
         final_report = initial_payload
     return final_report
@@ -295,7 +298,27 @@ def _render_structured_report(report: dict[str, Any], client: RepairLoopAPIClien
         if report.get("needs_clarification"):
             st.warning("Missing or conflicting info detected — click above to clarify.")
 
-    # 2. High-Visibility Safety Alerts & Responsible AI Disclaimer (always visible, never hidden)
+    # 2. Hindsight Memory Learning Indicator + Safety Alerts + Responsible AI Disclaimer
+    mem_ctx = report.get("memory_context") or {}
+    mem_stage = str(mem_ctx.get("personalization_stage") or "Baseline (Interaction 1 — Generic Assessment)")
+    mem_mode = str(mem_ctx.get("mode") or "local_fallback")
+    mem_summary = str(mem_ctx.get("summary") or "No prior session history; baseline triage applied.")
+    mem_count = int(mem_ctx.get("interaction_count") or 0)
+    mem_badge_cls = "beginner" if mem_count > 0 else "intermediate"
+    render_html(
+        f"""
+        <div class="rl-card rl-stagger" data-rl-reveal="1" style="--stagger-index: 1; border-color: rgba(20, 241, 217, 0.35);">
+            <div class="rl-card-title">
+                <span>Vectorize Hindsight Memory Learning Layer</span>
+                <span class="rl-badge {mem_badge_cls}">{escape(mem_stage)}</span>
+            </div>
+            <div class="rl-muted" style="font-size:0.86rem;">
+                <strong>Recalled Context:</strong> {escape(mem_summary)}
+                <span class="rl-subtle" style="margin-left:0.5rem;">(Engine: {escape(mem_mode)})</span>
+            </div>
+        </div>
+        """
+    )
     render_hazard_alerts(report.get("hazard_alerts", []))
     render_responsible_ai_disclaimer()
 
@@ -553,6 +576,7 @@ def main() -> None:
 
     client = _render_sidebar(backend_online)
     render_navbar(active_page="assessment", backend_online=backend_online)
+    render_cinematic_hero()
 
     render_hero_banner(
         eyebrow="3D Neural Circular Intelligence Engine",

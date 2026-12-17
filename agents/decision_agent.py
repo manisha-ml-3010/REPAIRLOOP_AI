@@ -4,6 +4,11 @@ from typing import Any, Dict, List, Optional
 
 from backend.schemas.agent_contract import AgentOutputContract, utc_now_iso
 
+try:
+    from services.llm_service import generate_explainable_rationale as _llm_rationale_fn
+except ImportError:
+    _llm_rationale_fn = None  # type: ignore[assignment]
+
 
 def run_decision(payload: Dict[str, Any]) -> AgentOutputContract:
     """Final synthesis agent combining Diagnosis, Repairability, Resource, and Sustainability."""
@@ -78,13 +83,35 @@ def run_decision(payload: Dict[str, Any]) -> AgentOutputContract:
 
     status = "INCOMPLETE" if missing_agents else "SUCCESS"
 
+    memory_context: Dict[str, Any] = payload.get("memory_context") or {}
+    personalization_note = ""
+    if memory_context.get("interaction_count", 0) > 0:
+        personalization_note = (
+            f" Personalized via Hindsight memory ({memory_context.get('personalization_stage')}): "
+            f"{memory_context.get('summary', '')}"
+        )
+
+    final_rationale = rationale + personalization_note
+    llm_model_used: Optional[str] = None
+    if _llm_rationale_fn is not None and not payload.get("skip_llm", False):
+        prompt = (
+            f"Action: {recommended_action}. Feasibility: {feasibility}. "
+            f"Hazards: {len(safety_warnings)}. Memory: {memory_context.get('summary', 'none')}. "
+            f"Base rationale: {final_rationale}"
+        )
+        llm_text = _llm_rationale_fn(prompt)
+        if llm_text:
+            final_rationale = llm_text
+            llm_model_used = "groq/openai/gpt-oss-120b (via OmniRouter)"
+
     return AgentOutputContract(
         analysis_id=analysis_id,
         agent_name="DecisionAgent",
         status=status,
         findings={
             "recommended_action": recommended_action,
-            "rationale": rationale,
+            "rationale": final_rationale,
+            "llm_model": llm_model_used,
             "alternatives": [
                 "Repair: Best for embodied carbon preservation when parts and cost are viable.",
                 "Reuse: Repurpose as a stationary/secondary device if core compute works.",
@@ -93,6 +120,7 @@ def run_decision(payload: Dict[str, Any]) -> AgentOutputContract:
             "caveats": caveats,
             "next_steps": next_steps,
             "incomplete_upstream_agents": incomplete_agents,
+            "memory_personalization": memory_context.get("personalization_stage"),
         },
         evidence_sources=[name for name, out in upstream.items() if isinstance(out, AgentOutputContract)],
         assumptions=[

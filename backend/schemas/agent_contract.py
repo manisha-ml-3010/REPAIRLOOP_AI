@@ -48,6 +48,7 @@ class RepairLoopState(TypedDict):
 
     analysis_id: str
     user_input: Dict[str, Any]
+    memory_context: Optional[Dict[str, Any]]
     diagnosis_output: Optional[AgentOutputContract]
     repairability_output: Optional[AgentOutputContract]
     resource_output: Optional[AgentOutputContract]
@@ -56,3 +57,4 @@ class RepairLoopState(TypedDict):
     validation_errors: List[str]
     final_status: str
     final_report: Optional[Dict[str, Any]]
+    memory_store_result: Optional[Dict[str, Any]]
